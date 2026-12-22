@@ -8,11 +8,20 @@
  * @module
  */
 
+import type * as application_loans from "../application/loans.js";
+import type * as application_ports from "../application/ports.js";
+import type * as application_tools from "../application/tools.js";
+import type * as domain_actor from "../domain/actor.js";
+import type * as domain_errors from "../domain/errors.js";
+import type * as domain_events from "../domain/events.js";
+import type * as domain_loan from "../domain/loan.js";
+import type * as domain_period from "../domain/period.js";
+import type * as domain_tool from "../domain/tool.js";
 import type * as http from "../http.js";
-import type * as lib_auth from "../lib/auth.js";
-import type * as lib_dates from "../lib/dates.js";
-import type * as lib_errors from "../lib/errors.js";
-import type * as lib_signature from "../lib/signature.js";
+import type * as infrastructure_adapters from "../infrastructure/adapters.js";
+import type * as infrastructure_auth from "../infrastructure/auth.js";
+import type * as infrastructure_errors from "../infrastructure/errors.js";
+import type * as infrastructure_signature from "../infrastructure/signature.js";
 import type * as loans from "../loans.js";
 import type * as notifications from "../notifications.js";
 import type * as tools from "../tools.js";
@@ -25,11 +34,20 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "application/loans": typeof application_loans;
+  "application/ports": typeof application_ports;
+  "application/tools": typeof application_tools;
+  "domain/actor": typeof domain_actor;
+  "domain/errors": typeof domain_errors;
+  "domain/events": typeof domain_events;
+  "domain/loan": typeof domain_loan;
+  "domain/period": typeof domain_period;
+  "domain/tool": typeof domain_tool;
   http: typeof http;
-  "lib/auth": typeof lib_auth;
-  "lib/dates": typeof lib_dates;
-  "lib/errors": typeof lib_errors;
-  "lib/signature": typeof lib_signature;
+  "infrastructure/adapters": typeof infrastructure_adapters;
+  "infrastructure/auth": typeof infrastructure_auth;
+  "infrastructure/errors": typeof infrastructure_errors;
+  "infrastructure/signature": typeof infrastructure_signature;
   loans: typeof loans;
   notifications: typeof notifications;
   tools: typeof tools;
