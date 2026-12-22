@@ -28,14 +28,18 @@ jobs:
       - run: npx eslint .
       - run: npx vitest run
 
-  n8n:
+  integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       COMPOSE_FILE: n8n/docker-compose.yml
       N8N_PORT: "5678"
       MAILPIT_PORT: "8025"
       N8N_CONTAINER: lendloop-n8n-1
+      CONVEX_AGENT_MODE: anonymous
+      CLERK_JWT_ISSUER_DOMAIN: https://saving-burro-6420.clerk.accounts.dev
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,7 +58,25 @@ jobs:
         run: |
           docker compose up -d
           timeout 120 sh -c 'until curl -fs localhost:5678/healthz/readiness; do sleep 2; done'
-      - run: npm run test:n8n
+      - name: Test the n8n workflows alone
+        run: npm run test:n8n
+      - name: Start Convex, wired to n8n
+        run: |
+          nohup npx convex dev > convex.log 2>&1 &
+          timeout 90 sh -c 'until curl -fs localhost:3210/version; do sleep 1; done'
+          for name in CLERK_JWT_ISSUER_DOMAIN CONVEX_TO_N8N_SECRET N8N_TO_CONVEX_SECRET; do
+            npx convex env set "$name" "${!name}" > /dev/null
+          done
+          npx convex env set N8N_WEBHOOK_URL "http://127.0.0.1:$N8N_PORT/webhook/lendloop"
+          timeout 90 sh -c 'until grep -q "functions ready" convex.log; do sleep 1; done'
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Test the whole app in a browser
+        run: npm run test:e2e
+      - name: Every criterion has a passing test
+        run: npm run acceptance:check
       - name: Logs
         if: failure()
-        run: docker compose logs --no-color --tail 200
+        run: |
+          tail -100 convex.log || true
+          docker compose logs --no-color --tail 200

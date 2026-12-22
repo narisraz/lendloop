@@ -1,13 +1,8 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-const isPublic = createRouteMatcher(["/", "/sign-in(.*)"]);
-
-export default clerkMiddleware(
-  async (auth, request) => {
-    if (!isPublic(request)) await auth.protect();
-  },
-  { signInUrl: "/sign-in" },
-);
+// Makes the session readable. app/(app)/layout.tsx sends visitors to sign in,
+// and Convex checks the caller of every function.
+export default clerkMiddleware({ signInUrl: "/sign-in" });
 
 export const config = {
   matcher: [

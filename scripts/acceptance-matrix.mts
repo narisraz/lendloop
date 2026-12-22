@@ -5,7 +5,8 @@
 //   npm run acceptance:check   also fails if a criterion has no test, or if a
 //                              tag matches no criterion
 //
-// End-to-end results are read from e2e/results.json when it exists.
+// Results of `npm run test:n8n` and `npm run test:e2e` count when they exist.
+// CI runs everything, then checks the matrix.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,22 +21,27 @@ interface Result {
   passed: boolean;
 }
 
-function vitestResults(): Result[] {
-  const output = `${OUT}/vitest.json`;
+const UNIT = `${OUT}/vitest.json`;
+const N8N = `${OUT}/n8n.json`;
+
+function runUnitTests() {
   mkdirSync(OUT, { recursive: true });
   if (args.has("--run")) {
     try {
       execFileSync(
         "npx",
-        ["vitest", "run", "--reporter=json", `--outputFile=${output}`],
+        ["vitest", "run", "--reporter=json", `--outputFile=${UNIT}`],
         { stdio: ["ignore", "ignore", "inherit"] },
       );
     } catch {
       // A failing test: the JSON says which one, and the matrix shows it.
     }
   }
-  if (!existsSync(output)) return [];
-  const json = JSON.parse(readFileSync(output, "utf8")) as {
+}
+
+function vitestResults(path: string): Result[] {
+  if (!existsSync(path)) return [];
+  const json = JSON.parse(readFileSync(path, "utf8")) as {
     testResults: {
       name: string;
       assertionResults: { fullName: string; status: string }[];
@@ -76,7 +82,12 @@ const criteria = [
     /^- `(E\d+\.\d+-\d+)` (.+)$/gm,
   ),
 ].map(([, id, text]) => ({ id, text }));
-const results = [...vitestResults(), ...e2eResults()];
+runUnitTests();
+const results = [
+  ...vitestResults(UNIT),
+  ...vitestResults(N8N),
+  ...e2eResults(),
+];
 const tagsOf = (title: string) => [...title.matchAll(TAG)].map((m) => m[1]);
 
 const uncovered: string[] = [];

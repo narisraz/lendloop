@@ -25,6 +25,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           signInFallbackRedirectUrl="/tools"
           signUpFallbackRedirectUrl="/tools"
           afterSignOutUrl="/"
+          appearance={{
+            variables: {
+              colorPrimary: "#12332d",
+              colorForeground: "#12332d",
+              colorMutedForeground: "#48655f",
+              colorDanger: "#b3301f",
+              borderRadius: "4px",
+            },
+          }}
         >
           <Providers>{children}</Providers>
         </ClerkProvider>

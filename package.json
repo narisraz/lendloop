@@ -13,7 +13,8 @@
     "test": "vitest run",
     "acceptance": "node --experimental-strip-types scripts/acceptance-matrix.mts --run",
     "acceptance:check": "node --experimental-strip-types scripts/acceptance-matrix.mts --run --check",
-    "test:n8n": "vitest run --config vitest.n8n.config.mts"
+    "test:n8n": "vitest run --config vitest.n8n.config.mts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
@@ -23,8 +24,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@clerk/testing": "^2.3.22",
     "@convex-dev/eslint-plugin": "^6.0.1",
     "@edge-runtime/vm": "^5.0.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",

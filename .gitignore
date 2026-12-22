@@ -43,3 +43,7 @@ next-env.d.ts
 
 # test output
 /acceptance-results
+
+# end-to-end tests
+/test-results/
+/e2e/results.json
