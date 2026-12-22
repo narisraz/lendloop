@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
     "acceptance": "node --experimental-strip-types scripts/acceptance-matrix.mts --run",
-    "acceptance:check": "node --experimental-strip-types scripts/acceptance-matrix.mts --run --check"
+    "acceptance:check": "node --experimental-strip-types scripts/acceptance-matrix.mts --run --check",
+    "test:n8n": "vitest run --config vitest.n8n.config.mts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

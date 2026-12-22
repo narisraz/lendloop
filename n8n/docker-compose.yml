@@ -1,0 +1,47 @@
+name: lendloop
+
+x-n8n: &n8n
+  image: n8nio/n8n:2.49.9
+  volumes:
+    - n8n:/home/node/.n8n
+    - ./workflows:/workflows:ro
+    - ./setup.sh:/setup.sh:ro
+
+services:
+  # Runs once, then n8n starts with everything in place.
+  setup:
+    <<: *n8n
+    entrypoint: ["sh", "/setup.sh"]
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set it in n8n/.env}
+      CONVEX_TO_N8N_SECRET: ${CONVEX_TO_N8N_SECRET:?set it in n8n/.env}
+      N8N_TO_CONVEX_SECRET: ${N8N_TO_CONVEX_SECRET:?set it in n8n/.env}
+
+  n8n:
+    <<: *n8n
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set it in n8n/.env}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: ${TIMEZONE:-UTC}
+      EXECUTIONS_DATA_MAX_AGE: "168"
+
+  # Catches every email. Nothing leaves this machine.
+  mailpit:
+    image: axllent/mailpit:v1.30
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  n8n:

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx tsc --noEmit -p convex
+      - run: npx eslint .
+      - run: npx vitest run
+
+  n8n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: n8n/docker-compose.yml
+      N8N_PORT: "5678"
+      MAILPIT_PORT: "8025"
+      N8N_CONTAINER: lendloop-n8n-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate secrets for this run
+        run: |
+          for name in CONVEX_TO_N8N_SECRET N8N_TO_CONVEX_SECRET N8N_ENCRYPTION_KEY; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Start n8n and the mail server
+        run: |
+          docker compose up -d
+          timeout 120 sh -c 'until curl -fs localhost:5678/healthz/readiness; do sleep 2; done'
+      - run: npm run test:n8n
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
