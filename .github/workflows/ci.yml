@@ -23,10 +23,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npx tsc --noEmit -p convex
-      - run: npx eslint .
-      - run: npx vitest run
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
 
   integration:
     runs-on: ubuntu-latest
@@ -37,6 +36,7 @@ jobs:
       MAILPIT_PORT: "8025"
       N8N_CONTAINER: lendloop-n8n-1
       CONVEX_AGENT_MODE: anonymous
+      NEXT_PUBLIC_CONVEX_URL: http://127.0.0.1:3210
       CLERK_JWT_ISSUER_DOMAIN: https://saving-burro-6420.clerk.accounts.dev
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
       CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
@@ -57,10 +57,13 @@ jobs:
       - name: Start n8n and the mail server
         run: |
           docker compose up -d
-          timeout 120 sh -c 'until curl -fs localhost:5678/healthz/readiness; do sleep 2; done'
+          # n8n says it is ready before its webhooks are: an unsigned call must
+          # be refused (401), not unknown (404).
+          timeout 120 sh -c 'until [ "$(curl -s -o /dev/null -w "%{http_code}" -X POST localhost:5678/webhook/lendloop)" = 401 ]; do sleep 1; done'
       - name: Test the n8n workflows alone
         run: npm run test:n8n
       - name: Start Convex, wired to n8n
+        working-directory: apps/api
         run: |
           nohup npx convex dev > convex.log 2>&1 &
           timeout 90 sh -c 'until curl -fs localhost:3210/version; do sleep 1; done'
@@ -78,5 +81,5 @@ jobs:
       - name: Logs
         if: failure()
         run: |
-          tail -100 convex.log || true
+          tail -100 apps/api/convex.log || true
           docker compose logs --no-color --tail 200

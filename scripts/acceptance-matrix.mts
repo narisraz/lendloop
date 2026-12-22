@@ -30,8 +30,8 @@ function runUnitTests() {
     try {
       execFileSync(
         "npx",
-        ["vitest", "run", "--reporter=json", `--outputFile=${UNIT}`],
-        { stdio: ["ignore", "ignore", "inherit"] },
+        ["vitest", "run", "--reporter=json", `--outputFile=../../${UNIT}`],
+        { cwd: "apps/api", stdio: ["ignore", "ignore", "inherit"] },
       );
     } catch {
       // A failing test: the JSON says which one, and the matrix shows it.

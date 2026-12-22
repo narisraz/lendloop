@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import { sign, verify } from "../convex/infrastructure/signature";
+import { sign, verify } from "../apps/api/src/contexts/notifications";
 
 const need = (name: string) => {
   const value = process.env[name];

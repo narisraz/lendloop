@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
-if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+const env = "apps/web/.env.local";
+if (existsSync(env)) process.loadEnvFile(env);
 const url = "http://localhost:3100";
 
 export default defineConfig({
@@ -20,6 +21,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npx convex dev",
+      cwd: "apps/api",
       env: { CONVEX_AGENT_MODE: "anonymous" },
       url: "http://127.0.0.1:3210/version",
       reuseExistingServer: true,
@@ -29,6 +31,7 @@ export default defineConfig({
       command: process.env.CI
         ? "npx next start -p 3100"
         : "npx next dev -p 3100",
+      cwd: "apps/web",
       url,
       timeout: 90_000,
       reuseExistingServer: false,

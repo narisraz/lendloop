@@ -4,12 +4,23 @@ import nextTypescript from "eslint-config-next/typescript";
 import convexPlugin from "@convex-dev/eslint-plugin";
 
 export default defineConfig([
-  { ignores: ["convex/_generated/**", ".next/**", "acceptance-results/**"] },
+  {
+    ignores: [
+      "apps/api/convex/_generated/**",
+      "**/.next/**",
+      "acceptance-results/**",
+    ],
+  },
   ...nextCoreWebVitals,
   ...nextTypescript,
-  ...convexPlugin.configs.recommended,
+  { settings: { next: { rootDir: "apps/web" } } },
+  // The Convex functions live in src/contexts, convex/ only re-exports them.
+  ...convexPlugin.configs.recommended.map((config) => ({
+    ...config,
+    files: ["apps/api/**/*.ts"],
+  })),
   {
-    files: ["convex/**/*.ts"],
+    files: ["apps/api/**/*.ts"],
     languageOptions: {
       parserOptions: {
         projectService: true,

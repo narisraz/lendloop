@@ -24,7 +24,8 @@ export async function arrive(browser: Browser, who: Person): Promise<Page> {
 
 export function makeAdmin(who: Person) {
   const args = JSON.stringify({ email: PEOPLE[who], role: "admin" });
-  execFileSync("npx", ["convex", "run", "users:setRole", args], {
+  execFileSync("npx", ["convex", "run", "members:setRole", args], {
+    cwd: "apps/api",
     env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
     stdio: ["ignore", "ignore", "pipe"],
   });
