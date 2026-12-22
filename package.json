@@ -1,0 +1,41 @@
+{
+  "name": "lendloop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm-run-all --parallel dev:frontend dev:backend",
+    "dev:frontend": "next dev",
+    "dev:backend": "convex dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
+    "test": "vitest run",
+    "acceptance": "node --experimental-strip-types scripts/acceptance-matrix.mts --run",
+    "acceptance:check": "node --experimental-strip-types scripts/acceptance-matrix.mts --run --check"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.3",
+    "convex": "^1.52.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@convex-dev/eslint-plugin": "^6.0.1",
+    "@edge-runtime/vm": "^5.0.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "convex-test": "^0.0.76",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.3",
+    "npm-run-all2": "^5.0.0",
+    "prettier": "^3.5.3",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
