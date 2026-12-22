@@ -9,7 +9,10 @@ test("@E1.1-3 a visitor signs in from the public page and reaches the board", as
   await page.goto("/");
   await page.getByRole("button", { name: "Sign in to lend or borrow" }).click();
   await page.getByLabel("Email address").fill(PEOPLE.Tom);
+  // Clerk refuses a code typed before it has finished preparing it.
+  const codeReady = page.waitForResponse(/prepare_first_factor/);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await codeReady;
   await page
     .getByLabel(/verification code/i)
     .first()
