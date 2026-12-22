@@ -28,6 +28,9 @@ test("the server refuses admin actions to everyone else @E4.1-4", async () => {
   await expect(
     lender.mutation(api.tools.removeAsAdmin, { toolId }),
   ).rejects.toMatchObject(code("FORBIDDEN"));
+  await expect(lender.query(api.users.listLenders, {})).rejects.toMatchObject(
+    code("FORBIDDEN"),
+  );
   await expect(lender.query(api.loans.listAll, {})).rejects.toMatchObject(
     code("FORBIDDEN"),
   );
@@ -48,4 +51,13 @@ test("the role change is an internal function @E4.1-5", async () => {
   const { setRole } = await import("./users");
   expect(setRole).toHaveProperty("isInternal", true);
   expect(setRole).not.toHaveProperty("isPublic");
+});
+
+test("the admin list holds lenders, without their email @E4.1-3", async () => {
+  const { admin } = await setup();
+  const lenders = await admin.query(api.users.listLenders, {});
+  expect(lenders).toMatchObject([
+    { name: "Lea", toolCount: 1, trustedLender: false },
+  ]);
+  expect(JSON.stringify(lenders)).not.toContain("@");
 });

@@ -46,6 +46,32 @@ export const me = query({
   },
 });
 
+/** Everyone with at least one listing, for the admin page. */
+export const listLenders = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+    const users = await ctx.db.query("users").order("desc").take(100);
+    const lenders = await Promise.all(
+      users.map(async (user) => {
+        const tools = await ctx.db
+          .query("tools")
+          .withIndex("by_owner_and_removed", (q) =>
+            q.eq("ownerId", user._id).eq("removed", false),
+          )
+          .take(100);
+        return {
+          _id: user._id,
+          name: user.name,
+          trustedLender: user.trustedLender,
+          toolCount: tools.length,
+        };
+      }),
+    );
+    return lenders.filter((l) => l.toolCount > 0 || l.trustedLender);
+  },
+});
+
 export const setTrustedLender = mutation({
   args: { userId: v.id("users"), trusted: v.boolean() },
   returns: v.null(),

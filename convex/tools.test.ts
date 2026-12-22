@@ -17,6 +17,7 @@ test("every other function refuses a visitor @E1.1-5", async () => {
   const user = await t.run((ctx) => ctx.db.query("users").first());
   const calls = {
     "users.store": () => t.mutation(api.users.store, {}),
+    "users.listLenders": () => t.query(api.users.listLenders, {}),
     "users.me": () => t.query(api.users.me, {}),
     "users.setTrustedLender": () =>
       t.mutation(api.users.setTrustedLender, {
