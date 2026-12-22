@@ -75,11 +75,13 @@ async function post(
   return response.status;
 }
 
-type Mail = { Subject: string; Snippet: string };
+type Mail = { Subject: string; Snippet: string; To: { Address: string }[] };
 async function mailsTo(address: string): Promise<Mail[]> {
   const query = encodeURIComponent(`to:"${address}"`);
   const response = await fetch(`${MAIL}/search?query=${query}`);
-  return ((await response.json()) as { messages: Mail[] }).messages;
+  const { messages } = (await response.json()) as { messages: Mail[] };
+  // The search also finds addresses that contain this one.
+  return messages.filter((mail) => mail.To[0]?.Address === address);
 }
 const confirmations = (key: string) =>
   calls
@@ -157,16 +159,13 @@ test("the daily run reminds each borrower and confirms each reminder", async () 
     endDate: "2026-12-20",
     recipient: { name, email: `${name}-${run}@example.com` },
   }));
-  // The command line starts the published workflow without waiting for 8:00.
+  // The command line uses the "Run now" trigger instead of waiting for 8:00.
   await promisify(execFile)("docker", [
-    "exec",
-    "-e",
-    "N8N_RUNNERS_BROKER_PORT=5690",
-    need("N8N_CONTAINER"),
-    "n8n",
-    "execute",
-    "--id=lendloopOverdue",
-  ]);
+    ...["exec", "-e", "N8N_RUNNERS_BROKER_PORT=5690", need("N8N_CONTAINER")],
+    ...["n8n", "execute", "--id=lendloopOverdue"],
+  ]).catch((error: { stdout: string; stderr: string }) => {
+    throw new Error(`n8n execute failed: ${error.stdout} ${error.stderr}`);
+  });
   expect(calls.find((call) => call.path === "/n8n/overdue")?.signed).toBe(true);
   for (const name of ["late1", "late2"]) {
     expect(confirmations(`${run}-${name}:overdue`)).toMatchObject([
