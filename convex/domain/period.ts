@@ -11,7 +11,8 @@ export function toDay(timestamp: number): string {
   return new Date(timestamp).toISOString().slice(0, 10);
 }
 
-type Period = { startDate: string; endDate: string };
+/** Inclusive UTC days, written YYYY-MM-DD. */
+export type Period = { startDate: string; endDate: string };
 
 export function overlaps(a: Period, b: Period): boolean {
   return a.startDate <= b.endDate && b.startDate <= a.endDate;

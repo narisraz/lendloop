@@ -1,7 +1,9 @@
 import { v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { requireAdmin, requireUser } from "./lib/auth";
-import { fail } from "./lib/errors";
+import { setTrustedLender as changeTrustedLender } from "./application/tools";
+import { execute } from "./infrastructure/adapters";
+import { requireAdmin, requireUser } from "./infrastructure/auth";
+import { fail } from "./infrastructure/errors";
 
 /** Creates or refreshes the caller's profile from their Clerk token. */
 export const store = mutation({
@@ -76,10 +78,9 @@ export const setTrustedLender = mutation({
   args: { userId: v.id("users"), trusted: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { userId, trusted }) => {
-    await requireAdmin(ctx);
-    if (!(await ctx.db.get("users", userId)))
-      fail("NOT_FOUND", "User not found.");
-    await ctx.db.patch("users", userId, { trustedLender: trusted });
+    await execute(ctx, (ports, actor) =>
+      changeTrustedLender(ports, actor, userId, trusted),
+    );
     return null;
   },
 });

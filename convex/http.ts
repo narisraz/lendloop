@@ -1,7 +1,7 @@
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction, env } from "./_generated/server";
-import { verify } from "./lib/signature";
+import { verify } from "./infrastructure/signature";
 
 const http = httpRouter();
 

@@ -3,22 +3,21 @@
 import type { FunctionReturnType } from "convex/server";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { api } from "@/convex/_generated/api";
+import { isForLender } from "@/convex/domain/events";
+import { isOut, isOverdue } from "@/convex/domain/loan";
 import { formatDay, formatPeriod, formatTime, today } from "@/lib/format";
 import { ToolPicture } from "./ToolPicture";
 
 export type Loan = FunctionReturnType<typeof api.loans.listMine>[number];
 type Activity = Loan["activity"][number];
 
-export const isLate = (loan: Loan) =>
-  loan.status === "approved" && loan.endDate < today();
-
 export function LoanState({ loan }: { loan: Loan }) {
-  if (isLate(loan))
+  if (isOverdue(loan, today()))
     return (
       <span className="late">Overdue since {formatDay(loan.endDate)}</span>
     );
   if (loan.status === "approved") {
-    return <>{loan.startDate <= today() ? "On loan" : "Approved"}</>;
+    return <>{isOut(loan, today()) ? "On loan" : "Approved"}</>;
   }
   const labels = {
     pending: "Waiting",
@@ -84,7 +83,7 @@ const OUTCOMES: Record<Activity["status"], string> = {
 };
 
 export function activityText(loan: Loan, item: Activity): string {
-  const toLender = item.type === "requested" || item.type === "cancelled";
+  const toLender = isForLender(item.type);
   return `${SUBJECTS[item.type]} ${OUTCOMES[item.status]} ${toLender ? loan.lenderName : loan.borrowerName}`;
 }
 

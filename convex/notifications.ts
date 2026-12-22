@@ -1,48 +1,16 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
 import {
   internalAction,
   internalMutation,
   internalQuery,
-  type MutationCtx,
   env,
 } from "./_generated/server";
-import { toDay } from "./lib/dates";
-import { sign } from "./lib/signature";
+import { toDay } from "./domain/period";
+import { sign } from "./infrastructure/signature";
 
 const MAX_ATTEMPTS = 5;
 const PAGE = 100;
-
-type EventType = Doc<"notifications">["type"];
-
-/** Who needs to hear about each event. */
-function recipientOf(loan: Doc<"loans">, type: EventType) {
-  return type === "requested" || type === "cancelled"
-    ? loan.lenderId
-    : loan.borrowerId;
-}
-
-/**
- * Records the message in the same transaction as the change it announces, then
- * sends it from an action. A crash or an n8n outage cannot lose it.
- */
-export async function enqueue(
-  ctx: MutationCtx,
-  loan: Doc<"loans">,
-  type: Exclude<EventType, "overdue">,
-) {
-  const id = await ctx.db.insert("notifications", {
-    key: `${loan._id}:${type}`,
-    loanId: loan._id,
-    recipientId: recipientOf(loan, type),
-    type,
-    status: "pending",
-    attempts: 0,
-    updatedAt: Date.now(),
-  });
-  await ctx.scheduler.runAfter(0, internal.notifications.deliver, { id });
-}
 
 /** Only what the message needs: no ids, no address of the other person. */
 export const payload = internalQuery({

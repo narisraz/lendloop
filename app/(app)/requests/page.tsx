@@ -3,13 +3,10 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { ActionButton } from "@/components/ActionButton";
-import { ActivityPanel, LoanRow, type Loan } from "@/components/Loans";
+import { ActivityPanel, LoanRow } from "@/components/Loans";
 import { api } from "@/convex/_generated/api";
+import { isCancellable } from "@/convex/domain/loan";
 import { today } from "@/lib/format";
-
-const canCancel = (loan: Loan) =>
-  loan.status === "pending" ||
-  (loan.status === "approved" && loan.startDate > today());
 
 export default function RequestsPage() {
   const loans = useQuery(api.loans.listMine, {});
@@ -40,7 +37,7 @@ export default function RequestsPage() {
                 selected={loan._id === selected._id}
                 onSelect={() => setSelectedId(loan._id)}
               >
-                {canCancel(loan) && (
+                {isCancellable(loan, today()) && (
                   <ActionButton
                     plain
                     label="Cancel request"

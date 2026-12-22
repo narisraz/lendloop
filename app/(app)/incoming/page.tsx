@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { ActivityPanel, LoanRow, type Loan } from "@/components/Loans";
 import { api } from "@/convex/_generated/api";
+import { isOut } from "@/convex/domain/loan";
 import { today } from "@/lib/format";
 
 export default function IncomingPage() {
@@ -74,15 +75,14 @@ export default function IncomingPage() {
                               />
                             </>
                           )}
-                          {loan.status === "approved" &&
-                            loan.startDate <= today() && (
-                              <ActionButton
-                                plain
-                                label="Mark as returned"
-                                description={about}
-                                onAction={() => markReturned(args)}
-                              />
-                            )}
+                          {isOut(loan, today()) && (
+                            <ActionButton
+                              plain
+                              label="Mark as returned"
+                              description={about}
+                              onAction={() => markReturned(args)}
+                            />
+                          )}
                         </LoanRow>
                       );
                     })}

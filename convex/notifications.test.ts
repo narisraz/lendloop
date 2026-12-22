@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
-import { sign, verify } from "./lib/signature";
+import { sign, verify } from "./infrastructure/signature";
 import { SECRETS, setToday, setup, teardown, TODAY } from "./setup.testing";
 
 afterEach(teardown);

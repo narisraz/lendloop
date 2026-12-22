@@ -1,9 +1,8 @@
 import { ConvexError } from "convex/values";
-import type { Doc } from "@/convex/_generated/dataModel";
-import { toDay } from "@/convex/lib/dates";
+import type { Category, Condition } from "@/convex/domain/tool";
+import { toDay } from "@/convex/domain/period";
 
-export type Category = Doc<"tools">["category"];
-export type Condition = Doc<"tools">["condition"];
+export type { Category, Condition };
 
 export const CATEGORIES: Record<Category, string> = {
   power_tools: "Power tools",
